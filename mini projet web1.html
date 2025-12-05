@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploration Spatiale - Univers Infini</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+
+        /* --- 1. VARIABLES & RESET --- */
+        :root {
+            --bg-color: #0b0c10;
+            --bg-secondary: #1f2833;
+            --primary-accent: #66fcf1;
+            --secondary-accent: #45a29e;
+            --text-color: #ffffff;
+            --text-secondary: #c5c6c7;
+            --nav-height: 80px; /* Un peu plus haut pour les icônes */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-top: var(--nav-height);
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--primary-accent); }
+        p { line-height: 1.6; color: var(--text-secondary); }
+
+        /* --- 2. HEADER FIXE (ICÔNES) --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: rgba(11, 12, 16, 0.95);
+            border-bottom: 2px solid var(--secondary-accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+        }
+        .logo i { color: var(--primary-accent); }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 15px;
+            border-radius: 10px;
+        }
+
+        .nav-btn i { font-size: 1.2rem; margin-bottom: 2px; }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--bg-color);
+            background: var(--primary-accent);
+            box-shadow: 0 0 15px var(--primary-accent);
+            transform: translateY(-2px);
+        }
+
+        /* --- 3. GESTION DES SECTIONS --- */
+        section {
+            display: none; /* Caché par défaut */
+            padding: 40px;
+            min-height: calc(100vh - var(--nav-height));
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        section.active-section {
+            display: block; /* Visible si actif */
+        }
+
+        /* --- 4. PAGE ACCUEIL (Contenu unique) --- */
+        #accueil {
+            background: linear-gradient(rgba(11,12,16,0.6), rgba(11,12,16,0.8)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            /* Centrage spécifique à l'accueil */
+            display: none; 
+        }
+        #accueil.active-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-title { 
+            font-size: 3.5rem; 
+            margin-bottom: 20px; 
+            text-shadow: 0 0 25px var(--primary-accent);
+            letter-spacing: 3px;
+        }
+        .hero-subtitle { 
+            font-size: 1.3rem; 
+            margin-bottom: 50px; 
+            max-width: 700px; 
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--secondary-accent);
+        }
+        .cta-button {
+            padding: 18px 50px;
+            background: transparent;
+            border: 2px solid var(--primary-accent);
+            color: var(--primary-accent);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.4s;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .cta-button:hover { 
+            background: var(--primary-accent); 
+            color: var(--bg-color); 
+            box-shadow: 0 0 30px var(--primary-accent); 
+        }
+
+        /* --- 5. PAGE PLANÈTES --- */
+        .planet-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .planet-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .planet-nav button {
+            background: var(--bg-secondary);
+            border: 1px solid var(--secondary-accent);
+            color: #fff;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            transition: 0.3s;
+        }
+        .planet-nav button:hover, .planet-nav button.active-p-btn {
+            background: var(--primary-accent);
+            color: var(--bg-color);
+        }
+        
+        .planet-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .planet-visual {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            justify-content: center;
+        }
+        .planet-visual img {
+            max-width: 100%;
+            width: 400px;
+            height: 400px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 40px rgba(102, 252, 241, 0.2));
+            animation: floatPlanet 6s infinite ease-in-out;
+        }
+        @keyframes floatPlanet { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-20px);} }
+        
+        .planet-details {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(31, 40, 51, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border-left: 5px solid var(--primary-accent);
+            backdrop-filter: blur(5px);
+        }
+
+        /* --- 6. GRILLES (Phénomènes, Scientifiques, Vidéos) --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.4s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .card-img {
+            height: 300px;
+            overflow: hidden;
+        }
+        .card-img img {
+             width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+            object-position: top center;
+        }
+        .card:hover .card-img img { transform: scale(1.1); }
+        .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card h3 { margin-bottom: 10px; font-size: 1.2rem; }
+         
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header { padding: 0 10px; flex-direction: column; height: auto; padding-bottom: 10px; }
+            .nav-links { margin-top: 10px; width: 100%; justify-content: space-around; }
+            .nav-btn span { font-size: 0.7rem; }
+            body { padding-top: 120px; }
+            .hero-title { font-size: 2rem; }
+        }
+        /* --- FOOTER PROFESSIONNEL --- */
+#site-footer {
+    position: fixed;
+    bottom: -120px; /* Caché en bas */
+    left: 0;
+    width: 100%;
+    background: rgba(11, 12, 16, 0.98);
+    backdrop-filter: blur(15px);
+    border-top: 2px solid var(--primary-accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    z-index: 1000;
+    box-shadow: 0 -5px 30px rgba(102, 252, 241, 0.2);
+    transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    opacity: 0;
+}
+
+#site-footer.active {
+    bottom: 0;
+    opacity: 1;
+}
+
+.footer-logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.footer-logo i {
+    color: var(--primary-accent);
+    font-size: 1.8rem;
+    text-shadow: 0 0 10px var(--primary-accent);
+}
+
+.footer-logo span {
+    color: var(--primary-accent);
+    text-shadow: 0 0 8px var(--primary-accent);
+}
+
+.social-icons {
+    display: flex;
+    gap: 25px;
+    margin: 0 20px;
+}
+
+.social-icon {
+    color: var(--text-secondary);
+    font-size: 1.3rem;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(31, 40, 51, 0.7);
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.social-icon:hover {
+    color: var(--primary-accent);
+    background: rgba(102, 252, 241, 0.1);
+    transform: translateY(-3px) scale(1.1);
+    border-color: var(--primary-accent);
+    box-shadow: 0 5px 15px rgba(102, 252, 241, 0.3);
+}
+
+.copyright {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 8px 20px;
+    border-radius: 20px;
+    background: rgba(31, 40, 51, 0.5);
+    border: 1px solid rgba(102, 252, 241, 0.1);
+}
+
+/* Animation d'apparition */
+@keyframes slideUpFooter {
+    from {
+        bottom: -120px;
+        opacity: 0;
+    }
+    to {
+        bottom: 0;
+        opacity: 1;
+    }
+}
+
+/* Responsive pour le footer */
+@media (max-width: 768px) {
+    #site-footer {
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .social-icons {
+        order: 2;
+        margin: 10px 0;
+    }
+    
+    .footer-logo {
+        order: 1;
+        font-size: 1.2rem;
+    }
+    
+    .copyright {
+        order: 3;
+        font-size: 0.8rem;
+        padding: 6px 15px;
+    }
+}
+
+/* Ajustement des sections pour le footer */
+section {
+    min-height: calc(100vh - var(--nav-height));
+    padding-bottom: 80px; /* Espace pour le footer */
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><i class="fas fa-rocket"></i> STELLAR JOURNEY</div>
+        <nav class="nav-links">
+            <a class="nav-btn active" onclick="showSection('accueil')">
+                <i class="fas fa-home"></i>Accueil
+            </a>
+            <a class="nav-btn" onclick="showSection('planetes')">
+                <i class="fas fa-globe-americas"></i>Planètes
+            </a>
+            <a class="nav-btn" onclick="showSection('phenomenes')">
+                <i class="fas fa-meteor"></i>Phénomènes
+            </a>
+            <a class="nav-btn" onclick="showSection('scientifiques')">
+                <i class="fas fa-user-astronaut"></i>Savants
+            </a>
+            <a class="nav-btn" onclick="showSection('Films')">
+                <i class="fas fa-film"></i>Films
+            </a>
+        </nav>
+    </header>
+
+    <section id="accueil" class="active-section">
+        <h1 class="hero-title">EXPLORATION INFINIE</h1>
+        <p class="hero-subtitle">Bienvenue sur Stellar Journey ! Explorez les planètes, les phénomènes cosmiques et les savants qui ont marqué notre compréhension de l’univers. Plongez dans la beauté infinie de l’espace et laissez-vous inspirer par les mystères du cosmos.</p>
+        <button class="cta-button" onclick="showSection('planetes')">COMMENCER LE VOYAGE</button>
+    </section>
+
+    <section id="planetes">
+        <h2 style="text-align:center; margin-bottom:40px;">LE SYSTÈME SOLAIRE</h2>
+        <div class="planet-layout">
+            <div class="planet-nav" id="planetButtons"></div>
+            
+            <div class="planet-visual">
+                <img id="planetImg" src="" alt="Planète">
+            </div>
+            <div class="planet-details">
+                <h2 id="planetTitle"></h2>
+                <p id="planetDesc" style="color:#fff; font-size:1.1rem; margin-top:20px;"></p>
+            </div>
+        </div>
+    </section>
+
+   <section id="phenomenes">
+        <h2 style="text-align:center; margin-bottom:40px;">PHÉNOMÈNES COSMIQUES</h2>
+        <div class="grid-container">
+            
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=800&q=80" alt="Tempêtes Solaires">
+                </div>
+                <div class="card-body">
+                    <h3>Tempêtes Solaires</h3>
+                    <p>Phénomène violent où le Soleil éjecte de la matière coronale, pouvant perturber les satellites et créer des aurores.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1462332420958-a05d1e002413?auto=format&fit=crop&w=800&q=80" alt="Big Bang">
+                </div>
+                <div class="card-body">
+                    <h3>Le Big Bang</h3>
+                    <p>L'événement cataclysmique originel survenu il y a 13,8 milliards d'années, marquant la naissance de l'Univers.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Black_hole_lensing_web.gif/640px-Black_hole_lensing_web.gif" alt="Ondes Gravitationnelles">
+                </div>
+                <div class="card-body">
+                    <h3>Ondes Gravitationnelles</h3>
+                    <p>Ondulations de l'espace-temps prédites par Einstein, produites par des événements violents comme la fusion de trous noirs.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e2/Jupiter.jpg" alt="Tache Rouge"></div>
+                <div class="card-body">
+                    <h3>Grande Tache Rouge</h3>
+                    <p>Une tempête anticyclonique permanente sur Jupiter, si grande qu'elle pourrait engloutir la Terre entière.</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-img"><img src="https://images.unsplash.com/photo-1532693322450-2cb5c511067d" alt="Eclipse"></div>
+                <div class="card-body">
+                    <h3>Éclipse Solaire</h3>
+                    <p>Le ballet céleste où la Lune occulte le Soleil, créant une ombre spectaculaire sur la surface terrestre.</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-img"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564" alt="Trou Noir"></div>
+                <div class="card-body">
+                    <h3>Trou Noir</h3>
+                    <p>L'objet le plus mystérieux de l'univers, avec une gravité si forte que même la lumière ne peut s'échapper.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="scientifiques">
+        <h2 style="text-align:center; margin-bottom:40px;">PIONNIERS DE L'ASTRONOMIE</h2>
+        <div class="grid-container">
+            
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Yuri_Gagarin_with_awards.jpg/1200px-Yuri_Gagarin_with_awards.jpg" alt="Yuri Gagarin">
+                </div>
+                <div class="card-body">
+                    <h3>Yuri Gagarin</h3>
+                    <p>En 1961, le premier homme à voyager dans l’espace à bord de Vostok 1.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                   <div class="card-img"> <img src="https://upload.wikimedia.org/wikipedia/commons/d/d4/Justus_Sustermans_-_Portrait_of_Galileo_Galilei%2C_1636.jpg" alt="Galileo Galilei"></div>
+                <div class="card-body">
+                    <h3>Galileo Galilei</h3>
+                    <p>Pionnier de l’observation astronomique, il a confirmé que la Terre tourne autour du Soleil.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Studio_portrait_photograph_of_Edwin_Powell_Hubble.JPG/960px-Studio_portrait_photograph_of_Edwin_Powell_Hubble.JPG" alt="Edwin Hubble">
+                </div>
+                <div class="card-body">
+                    <h3>Edwin Hubble</h3>
+                    <p>A prouvé l'existence d'autres galaxies au-delà de la Voie Lactée et l'expansion de l'univers.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/39/GodfreyKneller-IsaacNewton-1689.jpg" alt="Isaac Newton">
+                </div>
+                <div class="card-body">
+                    <h3>Isaac Newton</h3>
+                    <p>Inventeur des lois de la gravitation universelle et fondateur de la physique classique moderne.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Nikolaus_Kopernikus.jpg" alt="Nicolas Copernic">
+                </div>
+                <div class="card-body">
+                    <h3>Nicolas Copernic</h3>
+                    <p>Premier à proposer le modèle héliocentrique, plaçant le Soleil au centre du système solaire.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/William_Herschel01.jpg/981px-William_Herschel01.jpg" alt="William Herschel">
+                </div>
+                <div class="card-body">
+                    <h3>William Herschel</h3>
+                    <p>A découvert la planète Uranus en 1781, premier astronome à découvrir une planète au télescope.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQL3apJzDzT4RqiAcOIXHxFQpECkWS6jEktYQ&s" alt="Johannes Kepler">
+                </div>
+                <div class="card-body">
+                    <h3>Johannes Kepler</h3>
+                    <p>A mis en évidence les lois du mouvement planétaire (orbites elliptiques).</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/be/Carl_Sagan_Planetary_Society.JPG" alt="Carl Sagan">
+                </div>
+                <div class="card-body">
+                    <h3>Carl Sagan</h3>
+                    <p>Astrophysicien et vulgarisateur scientifique, il a inspiré des millions de personnes à explorer l’univers.</p>
+                </div>
+            </div>
+
+        </div>
+   </section>
+  
+   <section id="Films">
+    <h2 style="text-align:center; margin-bottom:40px;">VIDÉOTHÈQUE SPATIALE</h2>
+  <div class="grid-container">
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@.V1.jpg" alt="Interstellar">
+        </div>
+        <div class="card-body">
+            <h3>Interstellar</h3>
+            <p>Des astronautes traversent un trou de ver pour trouver une nouvelle planète habitable. Cooper lutte entre sauver l’humanité et rester proche de sa fille.</p>
+            <p><strong>Réalisateur :</strong> Christopher Nolan</p>
+            <p><strong>Année :</strong> 2014</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://upload.wikimedia.org/wikipedia/en/f/f6/Gravity_Poster.jpg" alt="Gravity">
+        </div>
+        <div class="card-body">
+            <h3>Gravity</h3>
+            <p>Deux astronautes dérivent dans l’espace après la destruction de leur navette. Ils tentent désespérément de survivre et de rejoindre la Terre.</p>
+            <p><strong>Réalisateur :</strong> Alfonso Cuarón</p>
+            <p><strong>Année :</strong> 2013</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://m.media-amazon.com/images/M/MV5BMTc2MTQ3MDA1Nl5BMl5BanBnXkFtZTgwODA3OTI4NjE@.V1.jpg" alt="Martian">
+        </div>
+        <div class="card-body">
+            <h3>Seul sur Mars</h3>
+            <p>Un astronaute abandonné sur Mars utilise la science pour rester en vie. La NASA organise une mission risquée pour le sauver.</p>
+            <p><strong>Réalisateur :</strong> Ridley Scott</p>
+            <p><strong>Année :</strong> 2015</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/9e/Apollo_thirteen_movie.jpg/250px-Apollo_thirteen_movie.jpg" alt="Apollo 13">
+        </div>
+        <div class="card-body">
+            <h3>Apollo 13</h3>
+            <p>Une explosion met en danger trois astronautes lors de la mission Apollo 13. NASA et équipage luttent ensemble pour un retour sur Terre.</p>
+            <p><strong>Réalisateur :</strong> Ron Howard</p>
+            <p><strong>Année :</strong> 1995</p>
+        </div>
+    </div>
+
+
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRon0vfPOGhOA5FORrE_dyc_04wi17IRuDWng&s" alt="Sunshine">
+        </div>
+        <div class="card-body">
+            <h3>Sunshine</h3>
+            <p>Une équipe d'astronautes part en mission désespérée pour rallumer le Soleil mourant et sauver l'humanité.</p>
+            <p><strong>Réalisateur :</strong> Danny Boyle</p>
+            <p><strong>Année :</strong> 2007</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/2/23/Europa_Report_Official_Poster.jpg/250px-Europa_Report_Official_Poster.jpg" alt="Europa Report">
+        </div>
+        <div class="card-body">
+            <h3>Europa Report</h3>
+            <p>Un équipage spatial voyage vers Europe, lune de Jupiter, pour chercher des signes de vie extraterrestre sous sa surface glacée.</p>
+            <p><strong>Réalisateur :</strong> Sebastián Cordero</p>
+            <p><strong>Année :</strong> 2013</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/1/18/BBC_WOTSS_title.jpg/250px-BBC_WOTSS_title.jpg" alt="Wonders of the Solar System">
+        </div>
+        <div class="card-body">
+            <h3>Wonders of the Solar System</h3>
+            <p>Brian Cox explore les merveilles de notre système solaire, révélant les phénomènes naturels et scientifiques qui façonnent planètes et lunes.</p>
+            <p><strong>Réalisateur :</strong> Michael Lachmann</p>
+            <p><strong>Année :</strong> 2010</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-img" style="position:relative">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/8/8e/Cosmos_spacetime_odyssey_titlecard.jpg/250px-Cosmos_spacetime_odyssey_titlecard.jpg" alt="Cosmos: A Spacetime Odyssey">
+        </div>
+        <div class="card-body">
+            <h3>Cosmos: A Spacetime Odyssey</h3>
+            <p>Une série qui explore l'histoire de l'univers et les lois de la nature de façon claire et spectaculaire.</p>
+            <p><strong>Réalisateur :</strong> Ann Druyan, Brannon Braga</p>
+            <p><strong>Année :</strong> 2014</p>
+        </div>
+    </div>
+
+    <div class="card">
+    <div class="card-img" style="position:relative">
+        <img src="https://upload.wikimedia.org/wikipedia/en/7/75/Stowaway_2021_Film_poster.png" alt="Stowaway">
+    </div>
+    <div class="card-body">
+        <h3>Stowaway</h3>
+        <p>Une mission vers Mars devient un défi pour la survie lorsqu’un passager clandestin compromet la sécurité de l’équipage.</p>
+        <p><strong>Réalisateur :</strong> Joe Penna</p>
+        <p><strong>Année :</strong> 2021</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-img" style="position:relative">
+        <img src=https://upload.wikimedia.org/wikipedia/en/thumb/a/a8/First_Man_%28film%29.png/250px-First_Man_%28film%29.png alt="First Man">
+    </div>
+    <div class="card-body">
+        <h3>First Man</h3>
+        <p>Biopic sur Neil Armstrong et la conquête historique de la Lune, racontant les défis et sacrifices des astronautes.</p>
+        <p><strong>Réalisateur :</strong> Damien Chazelle</p>
+        <p><strong>Année :</strong> 2018</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-img" style="position:relative">
+        <img src=https://upload.wikimedia.org/wikipedia/en/thumb/0/0a/Through_the_Wormhole_2010_Intertitle.png/250px-Through_the_Wormhole_2010_Intertitle.png alt="Through the Wormhole">
+    </div>
+    <div class="card-body">
+        <h3>Through the Wormhole</h3>
+        <p>Hosted by Morgan Freeman, cette série explore les plus grands mystères de l’univers, de la physique à la cosmologie.</p>
+        <p><strong>Réalisateur :</strong> David Grubin</p>
+        <p><strong>Année :</strong> 2010-2017</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-img" style="position:relative">
+        <img src=https://upload.wikimedia.org/wikipedia/en/thumb/c/c3/From_the_Earth_to_the_Moon_Title.jpg/250px-From_the_Earth_to_the_Moon_Title.jpg alt="From the Earth to the Moon">
+    </div>
+    <div class="card-body">
+        <h3>From the Earth to the Moon</h3>
+        <p>Miniserie documentaire retraçant les missions Apollo et l’exploration historique de la Lune par les astronautes américains.</p>
+        <p><strong>Réalisateur :</strong> Tom Hanks (producteur exécutif, plusieurs réalisateurs pour épisodes)</p>
+        <p><strong>Année :</strong> 1998</p>
+    </div>
+</div>
+
+</div>
+</section>
+        </div>
+    </section>
+    <!-- FOOTER AJOUTÉ (à placer avant la fermeture de </body>) -->
+<footer id="site-footer">
+    <div class="footer-logo">
+        <i class="fas fa-rocket"></i> STELLAR<span>JOURNEY</span>
+    </div>
+
+    <div class="social-icons">
+        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+    </div>
+
+    <div class="copyright">
+        &copy; 2025 Stellar Journey - Exploration Spatiale
+    </div>
+</footer>
+
+
+    <script>
+        /* --- LOGIQUE DE NAVIGATION --- */
+        function showSection(id) {
+            // 1. Cacher toutes les sections
+            document.querySelectorAll('section').forEach(sec => sec.classList.remove('active-section'));
+            // 2. Afficher la section demandée
+            document.getElementById(id).classList.add('active-section');
+            
+            // 3. Mettre à jour les boutons du menu
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            // Trouver le bouton qui appelle cette fonction avec cet ID
+            const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes(id));
+            if(btn) btn.classList.add('active');
+            
+            window.scrollTo(0,0);
+        }
+
+        /* --- DONNÉES PLANÈTES (COMPLÈTES) --- */
+         const planets = [
+            { id: 'mercure', name: 'Mercure', img: 'https://lh4.googleusercontent.com/proxy/llgWWICBLbb_4ASn7RNXnbkQmmRM2ScJ_ojfF9WP0CobduFIGjWspJsCuLZpxlBOM5JRnSydRkJU00lDxUtxKA3h9r9N8Rs', desc: 'Mercure est la planète la plus proche du Soleil et l’une des plus petites du Système solaire. Sa surface est couverte de cratères et ses températures passent du très chaud au très froid. Elle n’a presque pas d’atmosphère et aucun satellite. Elle tourne autour du Soleil en 88 jours, mesure 4 879 km de diamètre et se trouve à 57,9 millions de kilomètres du Soleil. On ne peut pas y vivre car il n’y a pas d’air et les conditions sont trop extrêmes.' },
+            { id: 'venus', name: 'Vénus', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHoI5ibWLYRyptkTx4lEsXWysfvOBqUM66ew&s', desc: 'Vénus est souvent appelée la “sœur” de la Terre car elles ont une taille très proche. Son atmosphère épaisse provoque un effet de serre énorme qui en fait la planète la plus chaude. Elle n’a pas de lunes et tourne très lentement. Vénus mesure 12 104 km de diamètre, tourne autour du Soleil en 225 jours, et est située à 108,2 millions de kilomètres du Soleil. Impossible d’y vivre : l’air est toxique et la pression est écrasante.' },
+            { id: 'terre', name: 'Terre', img: 'https://media.sudouest.fr/23218661/600x600/95e0c22b-b61b-4315-87f8-fd8aefeb28b7.jpg', desc: 'La Terre est la seule planète connue où la vie existe. Elle possède de l’eau liquide, une atmosphère riche en oxygène et un climat stable. Elle fait 12 742 km de diamètre, tourne autour du Soleil en 365 jours, et se trouve à 149,6 millions de kilomètres de celui-ci. Ses conditions idéales et sa protection atmosphérique permettent la vie.' },
+            { id: 'mars', name: 'Mars', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/OSIRIS_Mars_true_color.jpg/250px-OSIRIS_Mars_true_color.jpg', desc: 'Mars, la planète rouge, est froide et poussiéreuse avec une atmosphère très fine. Elle possède d’anciens volcans et de grands canyons. Elle mesure 6 779 km de diamètre, met 687 jours à faire le tour du Soleil, et se situe à 227,9 millions de kilomètres de celui-ci. On ne peut pas y vivre car l’air est presque absent et l’eau liquide y est rare.' },
+            { id: 'jupiter', name: 'Jupiter', img: 'https://upload.wikimedia.org/wikipedia/commons/3/30/Hubble%E2%80%99s_observation_of_Jupiter_in_2021_%2851688147562%29.jpg', desc: 'Jupiter est la plus grande planète du Système solaire, une géante gazeuse sans surface solide. Elle est connue pour ses tempêtes gigantesques, dont la Grande Tache Rouge. Elle mesure 139 820 km de diamètre, fait le tour du Soleil en 12 ans, et se trouve à 778,5 millions de kilomètres. La vie y est impossible car elle est constituée uniquement de gaz et de pressions énormes.' },
+            { id: 'saturne', name: 'Saturne', img: 'https://astronz.nz/cdn/shop/articles/saturn.png?v=1682062808', desc: 'Saturne est reconnaissable grâce à ses magnifiques anneaux composés de glace et de roches. Comme Jupiter, c’est une géante gazeuse sans sol solide. Avec un diamètre de 116 460 km, une année de 29 ans et une distance au Soleil d’environ 1,4 milliard de kilomètres, elle est inhabitable à cause de son atmosphère dangereuse et de l’absence de surface.' },
+            { id: 'uranus', name: 'Uranus', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlG3jV2Xh-EQlW0GRjWpwOH4spqmb9IpBGCw&s', desc: 'Uranus est une planète glacée bleu pâle qui tourne couchée sur le côté, ce qui la rend unique. Composée de gaz très froids, elle mesure 50 724 km de diamètre, met 84 ans pour faire le tour du Soleil, et se situe à 2,9 milliards de kilomètres. Ses températures extrêmes et son atmosphère rendent toute vie impossible.' },
+            { id: 'neptune', name: 'Neptune', img: 'https://www.stelvision.com/astro/wp-content/uploads/2019/07/Neptune2_credit_Nasa_JPL.jpg', desc: 'Neptune est la planète la plus éloignée, reconnaissable par sa couleur bleu profond et ses vents extrêmement rapides. Avec un diamètre de 49 244 km, une année de 165 ans, et une distance de 4,5 milliards de kilomètres, elle est trop froide et trop instable pour permettre la vie.' },
+            { id: 'pluton', name: 'Pluton', img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Pluto-01_Stern_03_Pluto_Color_TXT.jpg/1200px-Pluto-01_Stern_03_Pluto_Color_TXT.jpg', desc: 'Pluton, une planète naine glacée, possède une surface de glace et une atmosphère très fine qui apparaît uniquement quand elle se rapproche du Soleil. Son diamètre est de 2 377 km, elle met 248 ans pour faire une révolution, et se situe à 5,9 milliards de kilomètres du Soleil. Le froid extrême et l’air quasi inexistant rendent la vie impossible.' }
+        ];
+
+        const btnContainer = document.getElementById('planetButtons');
+        
+        // Générer les boutons planètes
+        planets.forEach((p, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = p.name;
+            btn.onclick = () => loadPlanet(index, btn);
+            btnContainer.appendChild(btn);
+        });
+
+        function loadPlanet(index, btnElem) {
+            document.querySelectorAll('#planetButtons button').forEach(b => b.classList.remove('active-p-btn'));
+            btnElem.classList.add('active-p-btn');
+            
+            const p = planets[index];
+            document.getElementById('planetTitle').innerText = p.name.toUpperCase();
+            document.getElementById('planetDesc').innerText = p.desc;
+            document.getElementById('planetImg').src = p.img;
+        }
+
+        // Charger la Terre au démarrage
+        loadPlanet(2, btnContainer.children[2]);
+       
+   /* --- CODE MINIMAL POUR FOOTER --- */
+        const footer = document.getElementById('site-footer');
+        const checkFooter = () => footer.classList.toggle('active', 
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 50
+);
+window.addEventListener('scroll', checkFooter);
+    </script>
+
+</body>
+</html>
